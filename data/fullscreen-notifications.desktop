@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fullscreen Notifications
+Comment=Fullscreen meeting reminder so you're never late again
+Exec=fullscreen-notifications run
+Icon=preferences-system-time
+Terminal=false
+X-GNOME-Autostart-enabled=true
+Categories=Utility;

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fullscreen-notifications"
+version = "0.1.0"
+description = "A fullscreen meeting reminder that makes it impossible to be late."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Fullscreen Notifications Maintainers" }]
+dependencies = [
+    "PyGObject",
+    "PyYAML",
+]
+
+[project.scripts]
+fullscreen-notifications = "fullscreen_notifications.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

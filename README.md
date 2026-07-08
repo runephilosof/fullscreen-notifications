@@ -1,0 +1,97 @@
+# Fullscreen Notifications
+
+A fullscreen meeting reminder for Linux desktops. It reads whatever
+calendars you already have configured on the desktop (GNOME Calendar /
+GNOME Settings > Online Accounts) and, the moment a meeting starts, takes
+over **every connected screen** with an unmissable modal alert until you
+acknowledge it. No more meetings missed because a notification bubble slid
+by unnoticed.
+
+## How it works
+
+- A small background daemon (`fullscreen-notifications run`) reads events from every
+  calendar enabled on your desktop via Evolution Data Server (EDS) -- the
+  same backend GNOME Calendar uses. That means Google, Nextcloud/CalDAV,
+  local calendars, and webcal/ICS subscriptions all work automatically,
+  with no separate calendar configuration needed.
+- The instant a meeting's start time arrives, a dimmed, modal-style overlay
+  appears on **every monitor**, showing the meeting title, time and
+  location. If focus is stolen away, the window re-presents itself.
+- You acknowledge it with **"I'm heading there now"** or **Esc**. There is
+  no snooze -- the goal is to never be late, ever again.
+
+This is a visual/attention takeover, not an input lock: it does not grab
+your keyboard or mouse, so you always retain full control of your machine.
+
+## Configuration
+
+Config file: `~/.config/fullscreen-notifications/config.yaml` (created automatically on
+first run with defaults).
+
+```yaml
+excluded_calendar_uids:    # calendars to skip (see `fullscreen-notifications calendars`)
+  - birthdays
+poll_interval_seconds: 60  # how often to re-check calendars
+ignore_all_day_events: true
+ignore_keywords:           # skip events whose title contains any of these
+  - "Out of office"
+  - "Focus time"
+```
+
+Useful commands:
+
+```
+fullscreen-notifications calendars          # list calendars discovered on the desktop, with their UIDs
+fullscreen-notifications config edit        # open the config file in $EDITOR
+fullscreen-notifications config path        # print the config file path
+fullscreen-notifications test-block         # preview the blocker immediately with a fake event
+fullscreen-notifications autostart enable   # start automatically on login (per-user)
+fullscreen-notifications autostart disable
+```
+
+## Installing
+
+### From the .deb package
+
+```
+./scripts/build-deb.sh
+sudo apt install ../fullscreen-notifications_0.1.0-1_all.deb
+```
+
+Installing the package registers Fullscreen Notifications to autostart for all users via
+`/etc/xdg/autostart/fullscreen-notifications.desktop`.
+
+### From source (for development)
+
+```
+pip install -e .
+fullscreen-notifications run
+```
+
+You'll need the GTK3 and Evolution Data Server introspection bindings
+available system-wide (`python3-gi`, `gir1.2-gtk-3.0`,
+`gir1.2-edataserver-1.2`, `gir1.2-ecal-2.0` on Debian/Ubuntu), since
+PyGObject links against the system libraries.
+
+## Building the .deb
+
+Requires `build-essential devscripts debhelper dh-python python3-all
+python3-setuptools` (install with `sudo apt install` if missing):
+
+```
+./scripts/build-deb.sh
+```
+
+The resulting `.deb` is written to the parent directory.
+
+## Running the tests
+
+```
+sudo apt install python3-pytest gir1.2-edataserver-1.2 gir1.2-ecal-2.0
+pytest
+```
+
+The test suite covers configuration loading, calendar-event parsing
+(`ical_time_to_datetime`, `component_to_event`, EDS source filtering), and
+the scheduler's trigger logic, using lightweight fakes for the GObject
+Introspection types so no real calendar or display is needed.

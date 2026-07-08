@@ -1,0 +1,27 @@
+Source: fullscreen-notifications
+Section: utils
+Priority: optional
+Maintainer: Fullscreen Notifications Maintainers <maintainer@example.com>
+Build-Depends: debhelper-compat (= 13), dh-python, dh-sequence-python3, python3-all, python3-setuptools, pybuild-plugin-pyproject
+Standards-Version: 4.6.2
+Homepage: https://example.com/fullscreen-notifications
+Rules-Requires-Root: no
+
+Package: fullscreen-notifications
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends},
+ python3-gi,
+ gir1.2-gtk-3.0,
+ gir1.2-glib-2.0,
+ gir1.2-edataserver-1.2,
+ gir1.2-ecal-2.0,
+ python3-yaml
+Description: Fullscreen meeting reminder that makes it impossible to be late
+ Fullscreen Notifications reads every calendar you have enabled on the desktop (GNOME
+ Calendar / GNOME Settings > Online Accounts: Google, Nextcloud/CalDAV,
+ local calendars, webcal/ICS subscriptions, etc, via Evolution Data
+ Server) and takes over every connected screen with an unmissable,
+ always-on-top fullscreen alert the moment a meeting starts.
+ .
+ Includes a background daemon that autostarts on login and simple YAML
+ configuration for excluding calendars or specific event titles.

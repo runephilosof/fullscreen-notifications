@@ -1,0 +1,7 @@
+fullscreen-notifications (0.1.0-1) unstable; urgency=medium
+
+  * Initial release: fullscreen meeting reminder driven by the desktop's
+    configured calendars (GNOME Calendar / Evolution Data Server), with
+    multi-monitor support and login autostart.
+
+ -- Fullscreen Notifications Maintainers <maintainer@example.com>  Tue, 07 Jul 2026 13:52:51 +0200
