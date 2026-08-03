@@ -78,6 +78,7 @@ class BlockerWindow(Gtk.Window):
         super().__init__(title="Meeting time")
         self._on_dismiss = on_dismiss
         self._monitor_index = monitor_index
+        self._siblings: List["BlockerWindow"] = []
 
         style_context = self.get_style_context()
         style_context.add_class("fsn-blocker")
@@ -155,9 +156,15 @@ class BlockerWindow(Gtk.Window):
         return False
 
     def _reclaim_focus(self) -> bool:
-        if self.get_realized():
-            self.present()
-            self._fullscreen()
+        if not self.get_realized():
+            return False
+        if any(sibling.is_active() for sibling in self._siblings):
+            # Focus just moved to one of our own blocker windows (e.g. the
+            # copy on another monitor) -- don't fight it for focus, or the
+            # windows end up stealing it back and forth from each other.
+            return False
+        self.present()
+        self._fullscreen()
         return False
 
     def _on_key_press(self, _widget, key_event) -> bool:
@@ -177,6 +184,9 @@ def create_blocker_windows(event: Event, on_dismiss: Callable[[], None]) -> List
     if n_monitors <= 1:
         return [BlockerWindow(event, on_dismiss=on_dismiss)]
 
-    return [
+    windows = [
         BlockerWindow(event, on_dismiss=on_dismiss, monitor_index=i) for i in range(n_monitors)
     ]
+    for window in windows:
+        window._siblings = [w for w in windows if w is not window]
+    return windows

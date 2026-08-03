@@ -55,7 +55,7 @@ fullscreen-notifications autostart disable
 
 ```
 ./scripts/build-deb.sh
-sudo apt install ../fullscreen-notifications_0.1.0-1_all.deb
+sudo apt install ../fullscreen-notifications_0.1.1-1_all.deb
 ```
 
 Installing the package registers Fullscreen Notifications to autostart for all users via
