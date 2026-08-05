@@ -45,7 +45,7 @@ fullscreen-notifications calendars          # list calendars discovered on the d
 fullscreen-notifications config edit        # open the config file in $EDITOR
 fullscreen-notifications config path        # print the config file path
 fullscreen-notifications test-block         # preview the blocker immediately with a fake event
-fullscreen-notifications autostart enable   # start automatically on login (per-user)
+fullscreen-notifications autostart enable   # start automatically on login (systemd --user service)
 fullscreen-notifications autostart disable
 ```
 
@@ -58,8 +58,10 @@ fullscreen-notifications autostart disable
 sudo apt install ../fullscreen-notifications_0.1.1-1_all.deb
 ```
 
-Installing the package registers Fullscreen Notifications to autostart for all users via
-`/etc/xdg/autostart/fullscreen-notifications.desktop`.
+Installing the package registers a `fullscreen-notifications.service` systemd `--user`
+unit, enabled globally so it autostarts for every user by default (opt out per-user with
+`fullscreen-notifications autostart disable`). Upgrading or reinstalling the package
+restarts the running instance for any logged-in user automatically.
 
 ### From source (for development)
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=Fullscreen meeting reminder
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/fullscreen-notifications run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

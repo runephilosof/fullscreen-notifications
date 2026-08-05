@@ -5,5 +5,5 @@
 
 override_dh_auto_install:
 	dh_auto_install
-	install -D -m 644 data/fullscreen-notifications.desktop debian/fullscreen-notifications/etc/xdg/autostart/fullscreen-notifications.desktop
 	install -D -m 644 data/fullscreen-notifications.desktop debian/fullscreen-notifications/usr/share/applications/fullscreen-notifications.desktop
+	install -D -m 644 data/fullscreen-notifications.service debian/fullscreen-notifications/usr/lib/systemd/user/fullscreen-notifications.service

@@ -1,3 +1,15 @@
+fullscreen-notifications (0.1.3-1) unstable; urgency=low
+
+  * Replace the /etc/xdg/autostart .desktop entry with a systemd --user
+    service (fullscreen-notifications.service), enabled globally by
+    default. Upgrading or reinstalling the package now restarts the
+    running instance for any logged-in user instead of requiring a
+    re-login.
+  * `fullscreen-notifications autostart enable/disable` now manages the
+    systemd user service instead of a per-user autostart file.
+
+ -- Fullscreen Notifications Maintainers <maintainer@example.com>  Mon, 03 Aug 2026 12:00:00 +0200
+
 fullscreen-notifications (0.1.2-1) unstable; urgency=low
 
   * Add a --debug flag and much more debug logging (scheduler ticks and
@@ -7,7 +19,7 @@ fullscreen-notifications (0.1.2-1) unstable; urgency=low
 
  -- Fullscreen Notifications Maintainers <maintainer@example.com>  Mon, 03 Aug 2026 00:00:00 +0200
 
-fullscreen-notifications (0.1.1-1) unstable; urgency=medium
+fullscreen-notifications (0.1.1-1) unstable; urgency=low
 
   * Fix blocker windows fighting each other for focus on multi-monitor
     setups: the per-monitor overlays now recognize their sibling windows

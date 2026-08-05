@@ -6,7 +6,6 @@ import argparse
 import datetime as dt
 import logging
 import os
-import pathlib
 import subprocess
 import sys
 
@@ -16,21 +15,7 @@ from .eds_source import Event
 
 logger = logging.getLogger(__name__)
 
-AUTOSTART_DIR = pathlib.Path(
-    os.environ.get("XDG_CONFIG_HOME", str(pathlib.Path.home() / ".config"))
-) / "autostart"
-AUTOSTART_FILE = AUTOSTART_DIR / "fullscreen-notifications.desktop"
-
-AUTOSTART_CONTENT = """[Desktop Entry]
-Type=Application
-Name=Fullscreen Notifications
-Comment=Fullscreen meeting reminder so you're never late again
-Exec=fullscreen-notifications run
-Icon=preferences-system-time
-Terminal=false
-X-GNOME-Autostart-enabled=true
-Categories=Utility;
-"""
+AUTOSTART_SERVICE = "fullscreen-notifications.service"
 
 
 def _handle_config(command: str) -> int:
@@ -47,14 +32,15 @@ def _handle_config(command: str) -> int:
 
 
 def _handle_autostart(command: str) -> int:
-    if command == "enable":
-        AUTOSTART_DIR.mkdir(parents=True, exist_ok=True)
-        AUTOSTART_FILE.write_text(AUTOSTART_CONTENT, encoding="utf-8")
-        print(f"Autostart enabled: {AUTOSTART_FILE}")
-    elif command == "disable":
-        if AUTOSTART_FILE.exists():
-            AUTOSTART_FILE.unlink()
-        print("Autostart disabled")
+    action = "enable" if command == "enable" else "disable"
+    try:
+        subprocess.run(
+            ["systemctl", "--user", action, "--now", AUTOSTART_SERVICE], check=True
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError) as exc:
+        print(f"Failed to {action} autostart: {exc}", file=sys.stderr)
+        return 1
+    print(f"Autostart {'enabled' if action == 'enable' else 'disabled'}")
     return 0
 
 

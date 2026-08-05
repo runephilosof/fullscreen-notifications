@@ -15,7 +15,8 @@ Depends: ${python3:Depends}, ${misc:Depends},
  gir1.2-glib-2.0,
  gir1.2-edataserver-1.2,
  gir1.2-ecal-2.0,
- python3-yaml
+ python3-yaml,
+ systemd
 Description: Fullscreen meeting reminder that makes it impossible to be late
  Fullscreen Notifications reads every calendar you have enabled on the desktop (GNOME
  Calendar / GNOME Settings > Online Accounts: Google, Nextcloud/CalDAV,
