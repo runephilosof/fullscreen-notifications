@@ -16,6 +16,11 @@ from .eds_source import Event
 logger = logging.getLogger(__name__)
 
 AUTOSTART_SERVICE = "fullscreen-notifications.service"
+DEBUG_ENV_VAR = "FULLSCREEN_NOTIFICATIONS_DEBUG"
+
+
+def _env_debug_enabled() -> bool:
+    return os.environ.get(DEBUG_ENV_VAR, "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _handle_config(command: str) -> int:
@@ -78,7 +83,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--debug",
         action="store_true",
-        help="Enable verbose debug logging (scheduler ticks, blocker focus/dismiss events)",
+        help=(
+            "Enable verbose debug logging (scheduler ticks, blocker focus/dismiss "
+            f"events). Can also be enabled via the {DEBUG_ENV_VAR}=1 environment "
+            "variable, e.g. for the systemd --user service."
+        ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -103,8 +112,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    debug = args.debug or _env_debug_enabled()
     logging.basicConfig(
-        level=logging.DEBUG if args.debug else logging.INFO,
+        level=logging.DEBUG if debug else logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 

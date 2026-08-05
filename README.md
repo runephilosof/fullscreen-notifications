@@ -63,6 +63,31 @@ unit, enabled globally so it autostarts for every user by default (opt out per-u
 `fullscreen-notifications autostart disable`). Upgrading or reinstalling the package
 restarts the running instance for any logged-in user automatically.
 
+To turn on verbose debug logging for the running service (without editing any
+files), set the `FULLSCREEN_NOTIFICATIONS_DEBUG` environment variable via a
+systemd drop-in:
+
+```
+systemctl --user edit fullscreen-notifications.service
+```
+
+Add:
+
+```ini
+[Service]
+Environment=FULLSCREEN_NOTIFICATIONS_DEBUG=1
+```
+
+Then restart the service and tail the logs:
+
+```
+systemctl --user restart fullscreen-notifications.service
+journalctl --user-unit fullscreen-notifications -f
+```
+
+Remove the drop-in (`systemctl --user edit fullscreen-notifications.service`,
+delete the `Environment=` line) and restart to go back to normal logging.
+
 ### From source (for development)
 
 ```
