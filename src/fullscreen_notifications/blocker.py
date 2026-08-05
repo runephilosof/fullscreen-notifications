@@ -7,6 +7,7 @@ background and shows a centered modal card with the meeting details.
 
 from __future__ import annotations
 
+import logging
 from typing import Callable, List, Optional
 
 import gi
@@ -17,6 +18,8 @@ gi.require_version("Pango", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from .eds_source import Event  # noqa: E402
+
+logger = logging.getLogger(__name__)
 
 
 def _pango_attrs(scale: float = 1.0, bold: bool = False) -> Pango.AttrList:
@@ -79,6 +82,7 @@ class BlockerWindow(Gtk.Window):
         self._on_dismiss = on_dismiss
         self._monitor_index = monitor_index
         self._siblings: List["BlockerWindow"] = []
+        self._has_focus = False
 
         style_context = self.get_style_context()
         style_context.add_class("fsn-blocker")
@@ -98,6 +102,7 @@ class BlockerWindow(Gtk.Window):
         self.stick()
 
         self.connect("delete-event", self._on_delete_event)
+        self.connect("focus-in-event", self._on_focus_in)
         self.connect("focus-out-event", self._on_focus_out)
         self.connect("key-press-event", self._on_key_press)
         self.connect("realize", lambda *_a: self._fullscreen())
@@ -149,20 +154,33 @@ class BlockerWindow(Gtk.Window):
         # must use the on-screen button (or Esc).
         return True
 
+    def _on_focus_in(self, *_args) -> bool:
+        logger.debug("Window (monitor=%s) gained focus", self._monitor_index)
+        self._has_focus = True
+        return False
+
     def _on_focus_out(self, *_args) -> bool:
         # If the window manager lets focus slip away, reclaim it shortly
         # after so the reminder can't just be alt-tabbed into the background.
+        logger.debug("Window (monitor=%s) lost focus", self._monitor_index)
+        self._has_focus = False
         GLib.timeout_add(200, self._reclaim_focus)
         return False
 
     def _reclaim_focus(self) -> bool:
         if not self.get_realized():
+            logger.debug("Window (monitor=%s) reclaim skipped: not realized (destroyed?)", self._monitor_index)
             return False
-        if any(sibling.is_active() for sibling in self._siblings):
+        if any(sibling._has_focus for sibling in self._siblings):
             # Focus just moved to one of our own blocker windows (e.g. the
             # copy on another monitor) -- don't fight it for focus, or the
             # windows end up stealing it back and forth from each other.
+            # We track this ourselves rather than via Gtk.Window.is_active(),
+            # which many window managers don't update reliably for
+            # undecorated, skip-taskbar windows like these.
+            logger.debug("Window (monitor=%s) reclaim skipped: a sibling window has focus", self._monitor_index)
             return False
+        logger.debug("Window (monitor=%s) reclaiming focus", self._monitor_index)
         self.present()
         self._fullscreen()
         return False
@@ -178,9 +196,11 @@ def create_blocker_windows(event: Event, on_dismiss: Callable[[], None]) -> List
     """Create one fullscreen blocker window per connected monitor."""
     display = Gdk.Display.get_default()
     if display is None:
+        logger.debug("No Gdk display available; creating a single, non-monitor-targeted window")
         return [BlockerWindow(event, on_dismiss=on_dismiss)]
 
     n_monitors = display.get_n_monitors()
+    logger.debug("Detected %d monitor(s)", n_monitors)
     if n_monitors <= 1:
         return [BlockerWindow(event, on_dismiss=on_dismiss)]
 

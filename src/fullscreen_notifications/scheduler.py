@@ -56,19 +56,32 @@ class Scheduler(threading.Thread):
             logger.exception("Failed to read calendars")
             return
 
+        logger.debug(
+            "Tick at %s: fetched %d event(s) in [%s, %s]", now, len(events), window_start, window_end
+        )
         for event in events:
+            logger.debug(
+                "Fetched event %r uid=%s start=%s end=%s",
+                event.summary,
+                event.uid,
+                event.start,
+                event.end,
+            )
             self._maybe_trigger(event, now)
 
         self._prune_fired(now)
 
     def _maybe_trigger(self, event: Event, now: dt.datetime) -> None:
+        key = event.occurrence_key()
         if self.config.ignore_all_day_events and event.end and (event.end - event.start) >= dt.timedelta(hours=20):
+            logger.debug("Skipping %r (occurrence=%s): all-day event", event.summary, key)
             return
         if any(keyword.lower() in event.summary.lower() for keyword in self.config.ignore_keywords):
+            logger.debug("Skipping %r (occurrence=%s): matches ignore keyword", event.summary, key)
             return
 
-        key = event.occurrence_key()
         if key in self._fired:
+            logger.debug("Skipping %r (occurrence=%s): already fired", event.summary, key)
             return
 
         if event.start > now:
@@ -76,11 +89,12 @@ class Scheduler(threading.Thread):
         # Don't fire for events that are already over (e.g. after the
         # machine woke up from sleep long after the meeting started).
         if event.end is not None and event.end <= now:
+            logger.debug("Skipping %r (occurrence=%s): already ended", event.summary, key)
             return
 
         self._fired.add(key)
         self._fired_at[key] = now
-        logger.info("Triggering block for %r starting %s", event.summary, event.start)
+        logger.info("Triggering block for %r starting %s (occurrence=%s)", event.summary, event.start, key)
         self.on_trigger(event)
 
     def _prune_fired(self, now: dt.datetime) -> None:
@@ -88,3 +102,5 @@ class Scheduler(threading.Thread):
         for key in stale:
             self._fired.discard(key)
             self._fired_at.pop(key, None)
+        if stale:
+            logger.debug("Pruned %d stale fired occurrence(s)", len(stale))

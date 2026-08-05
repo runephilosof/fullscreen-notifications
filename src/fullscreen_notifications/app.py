@@ -28,6 +28,7 @@ class FullscreenNotificationsApp:
         self._quit_on_dismiss = False
 
     def _queue_show_blocker(self, event: Event) -> None:
+        logger.debug("Queueing blocker for %r (occurrence=%s)", event.summary, event.occurrence_key())
         GLib.idle_add(self._show_blocker, event)
 
     def _show_blocker(self, event: Event) -> bool:
@@ -35,14 +36,27 @@ class FullscreenNotificationsApp:
             # Already showing a reminder; if a second event needs to fire it
             # will be picked up once the current one is dismissed, since the
             # scheduler keeps polling.
+            logger.debug(
+                "Skipping blocker for %r (occurrence=%s): %d window(s) already showing",
+                event.summary,
+                event.occurrence_key(),
+                len(self._windows),
+            )
             return False
 
         self._windows = create_blocker_windows(event, on_dismiss=self._dismiss)
+        logger.debug(
+            "Showing %d blocker window(s) for %r (occurrence=%s)",
+            len(self._windows),
+            event.summary,
+            event.occurrence_key(),
+        )
         for window in self._windows:
             window.show_all()
         return False
 
     def _dismiss(self) -> None:
+        logger.debug("Dismissing %d blocker window(s)", len(self._windows))
         for window in self._windows:
             window.destroy()
         self._windows = []

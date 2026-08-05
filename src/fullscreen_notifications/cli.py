@@ -89,6 +89,11 @@ def build_parser() -> argparse.ArgumentParser:
         prog="fullscreen-notifications",
         description="Fullscreen meeting reminder that makes it impossible to be late.",
     )
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Enable verbose debug logging (scheduler ticks, blocker focus/dismiss events)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("run", help="Run the meeting-blocker daemon in the foreground")
@@ -110,9 +115,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     parser = build_parser()
     args = parser.parse_args(argv)
+    logging.basicConfig(
+        level=logging.DEBUG if args.debug else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
     if args.command == "run":
         cfg = config_mod.load_config()
