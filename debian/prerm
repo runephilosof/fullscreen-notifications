@@ -16,6 +16,9 @@ stop_for_active_users() {
 }
 
 case "$1" in
+    upgrade|deconfigure)
+        stop_for_active_users
+        ;;
     remove)
         stop_for_active_users
         ;;

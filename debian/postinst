@@ -2,6 +2,13 @@
 set -e
 
 SERVICE=fullscreen-notifications.service
+LEGACY_AUTOSTART_DESKTOP=/etc/xdg/autostart/fullscreen-notifications.desktop
+
+cleanup_legacy_autostart_entry() {
+    # Older packages installed a global XDG autostart entry. We now use only
+    # the systemd --user unit, so remove the obsolete file on upgrade.
+    rm -f "$LEGACY_AUTOSTART_DESKTOP"
+}
 
 # Restart the service for anyone already logged in, so an upgrade or
 # reinstall takes effect immediately instead of requiring a re-login.
@@ -11,6 +18,9 @@ restart_for_active_users() {
         user=$(loginctl show-user "$uid" -p Name --value 2>/dev/null) || continue
         runtime_dir="/run/user/$uid"
         [ -S "$runtime_dir/bus" ] || continue
+        # Ensure we don't leave a legacy/manual process running next to the
+        # systemd --user instance after upgrades.
+        runuser -u "$user" -- pkill -f '^/usr/bin/python3 /usr/bin/fullscreen-notifications run$' >/dev/null 2>&1 || true
         runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime_dir" \
             DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime_dir/bus" \
             systemctl --user restart "$SERVICE" >/dev/null 2>&1 || true
@@ -19,6 +29,7 @@ restart_for_active_users() {
 
 case "$1" in
     configure)
+        cleanup_legacy_autostart_entry
         # deb-systemd-helper (added by dh_installsystemduser, below) takes
         # care of enabling the service by default and respecting any
         # explicit per-user opt-out. We just need to restart it for anyone

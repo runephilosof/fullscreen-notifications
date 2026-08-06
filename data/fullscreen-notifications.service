@@ -3,6 +3,7 @@ Description=Fullscreen meeting reminder
 After=graphical-session.target
 
 [Service]
+ExecStartPre=-/usr/bin/pkill -f '^/usr/bin/python3 /usr/bin/fullscreen-notifications run$'
 ExecStart=/usr/bin/fullscreen-notifications run
 Restart=on-failure
 RestartSec=5

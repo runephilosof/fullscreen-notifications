@@ -1,3 +1,13 @@
+fullscreen-notifications (0.1.5-1) unstable; urgency=low
+
+  * Clean up obsolete /etc/xdg/autostart/fullscreen-notifications.desktop
+    during package configure to prevent legacy GNOME autostart launches.
+  * Improve upgrade behavior by stopping user service instances in prerm
+    upgrade/deconfigure paths and pre-cleaning stale manual processes
+    before service restart.
+
+ -- Fullscreen Notifications Maintainers <maintainer@example.com>  Thu, 06 Aug 2026 11:10:00 +0200
+
 fullscreen-notifications (0.1.4-1) unstable; urgency=low
 
   * Add a fullscreen-notifications(1) man page documenting commands,
