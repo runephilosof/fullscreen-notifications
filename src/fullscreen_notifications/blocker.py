@@ -7,6 +7,7 @@ background and shows a centered modal card with the meeting details.
 
 from __future__ import annotations
 
+import datetime as dt
 import logging
 from typing import Callable, List, Optional
 
@@ -28,6 +29,16 @@ def _pango_attrs(scale: float = 1.0, bold: bool = False) -> Pango.AttrList:
     if bold:
         attrs.insert(Pango.attr_weight_new(Pango.Weight.BOLD))
     return attrs
+
+
+def start_time_text(event: Event, now: Optional[dt.datetime] = None) -> str:
+    """ "Starts at 14:00" / "Started at 14:00", in local time. The reminder
+    normally pops up shortly before the meeting, but can also appear after
+    it has begun (e.g. the machine just woke from sleep).
+    """
+    now = now or dt.datetime.now().astimezone()
+    verb = "Starts" if event.start > now else "Started"
+    return f"{verb} at {event.start.astimezone():%H:%M}"
 
 
 _CSS = b"""
@@ -121,7 +132,7 @@ class BlockerWindow(Gtk.Window):
         title.set_attributes(_pango_attrs(scale=2.2, bold=True))
         card.pack_start(title, False, False, 0)
 
-        subtitle_text = event.start.strftime("Started at %H:%M")
+        subtitle_text = start_time_text(event)
         if event.location:
             subtitle_text += f"  \u2022  {event.location}"
         subtitle = Gtk.Label(label=subtitle_text)

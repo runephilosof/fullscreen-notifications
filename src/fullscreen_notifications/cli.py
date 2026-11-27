@@ -52,12 +52,12 @@ def _handle_autostart(command: str) -> int:
 def _run_test_block() -> int:
     cfg = config_mod.load_config()
     app = FullscreenNotificationsApp(cfg)
-    now = dt.datetime.now().astimezone()
+    start = dt.datetime.now().astimezone() + dt.timedelta(seconds=cfg.lead_time_seconds)
     fake_event = Event(
         uid="test-event",
         summary="Test meeting (this is a drill)",
-        start=now,
-        end=now + dt.timedelta(minutes=30),
+        start=start,
+        end=start + dt.timedelta(minutes=30),
         location="Nowhere in particular",
     )
     app.run_test_blocker(fake_event)

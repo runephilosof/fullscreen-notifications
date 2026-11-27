@@ -10,7 +10,7 @@ import datetime as dt
 
 import pytest
 
-from fullscreen_notifications.blocker import BlockerWindow
+from fullscreen_notifications.blocker import BlockerWindow, start_time_text
 from fullscreen_notifications.eds_source import Event
 
 
@@ -90,3 +90,22 @@ def test_does_not_reclaim_focus_after_being_dismissed(monkeypatch):
     window._reclaim_focus()
 
     assert presented == []
+
+
+def test_start_time_text_for_upcoming_meeting():
+    now = dt.datetime(2026, 1, 5, 13, 59).astimezone()
+    event = Event(uid="e1", summary="Meeting", start=now + dt.timedelta(minutes=1), end=None)
+    assert start_time_text(event, now) == "Starts at 14:00"
+
+
+def test_start_time_text_for_meeting_already_under_way():
+    now = dt.datetime(2026, 1, 5, 14, 3).astimezone()
+    event = Event(uid="e1", summary="Meeting", start=now - dt.timedelta(minutes=3), end=None)
+    assert start_time_text(event, now) == "Started at 14:00"
+
+
+def test_start_time_text_shows_local_time_for_event_in_another_timezone():
+    now = dt.datetime(2026, 1, 5, 13, 59).astimezone()
+    start_utc = (now + dt.timedelta(minutes=1)).astimezone(dt.timezone.utc)
+    event = Event(uid="e1", summary="Meeting", start=start_utc, end=None)
+    assert start_time_text(event, now) == "Starts at 14:00"

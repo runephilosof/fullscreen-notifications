@@ -2,8 +2,8 @@
 
 A fullscreen meeting reminder for Linux desktops. It reads whatever
 calendars you already have configured on the desktop (GNOME Calendar /
-GNOME Settings > Online Accounts) and, the moment a meeting starts, takes
-over **every connected screen** with an unmissable modal alert until you
+GNOME Settings > Online Accounts) and, one minute before a meeting starts
+(configurable), takes over **every connected screen** with an unmissable modal alert until you
 acknowledge it. No more meetings missed because a notification bubble slid
 by unnoticed.
 
@@ -14,9 +14,10 @@ by unnoticed.
   same backend GNOME Calendar uses. That means Google, Nextcloud/CalDAV,
   local calendars, and webcal/ICS subscriptions all work automatically,
   with no separate calendar configuration needed.
-- The instant a meeting's start time arrives, a dimmed, modal-style overlay
-  appears on **every monitor**, showing the meeting title, time and
-  location. If focus is stolen away, the window re-presents itself.
+- One minute before a meeting's start time (see `lead_time_seconds` below),
+  a dimmed, modal-style overlay appears on **every monitor**, showing the
+  meeting title, time and location. If focus is stolen away, the window
+  re-presents itself.
 - You acknowledge it with **"I'm heading there now"** or **Esc**. There is
   no snooze -- the goal is to never be late, ever again.
 
@@ -32,11 +33,17 @@ first run with defaults).
 excluded_calendar_uids:    # calendars to skip (see `fullscreen-notifications calendars`)
   - birthdays
 poll_interval_seconds: 60  # how often to re-check calendars
+lead_time_seconds: 60      # how long before the start time to pop up (0 = at the start)
 ignore_all_day_events: true
 ignore_keywords:           # skip events whose title contains any of these
   - "Out of office"
   - "Focus time"
 ```
+
+A config file created by an older version won't contain `lead_time_seconds`;
+add the line to change it from the default of 60. Restart the daemon
+(`systemctl --user restart fullscreen-notifications.service`) after editing
+the config.
 
 Useful commands:
 

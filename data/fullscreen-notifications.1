@@ -1,0 +1,96 @@
+.TH FULLSCREEN-NOTIFICATIONS 1 "August 2026" "fullscreen-notifications 0.1.4" "User Commands"
+.SH NAME
+fullscreen-notifications \- fullscreen meeting reminder that makes it impossible to be late
+.SH SYNOPSIS
+.B fullscreen-notifications
+[\fB\-\-debug\fR]
+.I command
+[\fIargs\fR ...]
+.SH DESCRIPTION
+.B fullscreen-notifications
+reads every calendar enabled on the desktop via Evolution Data Server (EDS)
+\(em the same backend GNOME Calendar uses \(em and, one minute before a
+meeting starts (configurable, see
+.BR FILES ),
+takes over every connected screen with an unmissable, always-on-top
+fullscreen alert until it is acknowledged.
+.PP
+It is normally run as a background daemon via the
+.B fullscreen-notifications.service
+systemd \fB\-\-user\fR unit, started automatically on login. See
+.B AUTOSTART
+below.
+.SH COMMANDS
+.TP
+.B run
+Run the meeting-blocker daemon in the foreground. This is what the systemd
+unit invokes.
+.TP
+.B test-block
+Immediately show the blocker screen with a fake event, to preview it.
+.TP
+.B calendars
+List calendars discovered on the desktop, with their UIDs and whether each
+is enabled.
+.TP
+.B config path
+Print the path to the config file.
+.TP
+.B config edit
+Open the config file in \fB$EDITOR\fR.
+.TP
+.B config init
+Create a default config file if none exists.
+.TP
+.B autostart enable
+Start Fullscreen Notifications automatically on login by enabling and
+starting the \fBfullscreen-notifications.service\fR systemd \fB\-\-user\fR
+unit.
+.TP
+.B autostart disable
+Stop starting Fullscreen Notifications automatically.
+.SH OPTIONS
+.TP
+.BR \-\-debug
+Enable verbose debug logging: scheduler ticks and trigger decisions, and
+blocker show/dismiss/focus lifecycle. See
+.B ENVIRONMENT
+for enabling this without command-line arguments, e.g. for the systemd
+service.
+.SH AUTOSTART
+Installing the Debian package registers a
+.B fullscreen-notifications.service
+systemd \fB\-\-user\fR unit, enabled globally so it autostarts for every
+user by default. Opt out per-user with
+.BR "fullscreen-notifications autostart disable" .
+.SH ENVIRONMENT
+.TP
+.B FULLSCREEN_NOTIFICATIONS_DEBUG
+If set to one of \fB1\fR, \fBtrue\fR, \fByes\fR or \fBon\fR, enables debug
+logging, equivalent to \fB\-\-debug\fR. Useful for toggling debug logging on
+the systemd \fB\-\-user\fR service via a drop-in, without editing files:
+.RS
+.EX
+systemctl --user edit fullscreen-notifications.service
+.EE
+.RE
+then add:
+.RS
+.EX
+[Service]
+Environment=FULLSCREEN_NOTIFICATIONS_DEBUG=1
+.EE
+.RE
+and restart the service.
+.SH FILES
+.TP
+.I ~/.config/fullscreen-notifications/config.yaml
+Per-user configuration: excluded calendar UIDs, poll interval, ignored
+keywords and all-day events, and
+.BR lead_time_seconds ,
+how long before a meeting's start time the reminder pops up (default
+\fB60\fR; \fB0\fR means exactly at the start time). Created automatically
+on first run. Restart the service after editing it.
+.SH SEE ALSO
+.BR systemctl (1),
+.BR journalctl (1)

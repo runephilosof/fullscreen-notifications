@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fullscreen-notifications"
-version = "0.1.5"
+version = "0.1.6"
 description = "A fullscreen meeting reminder that makes it impossible to be late."
 readme = "README.md"
 requires-python = ">=3.9"

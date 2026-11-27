@@ -1,3 +1,15 @@
+fullscreen-notifications (0.1.6-1) unstable; urgency=low
+
+  * Show the reminder one minute before a meeting starts instead of at the
+    start time. The lead time is configurable via lead_time_seconds in
+    config.yaml (0 restores the old behaviour).
+  * Wake the scheduler exactly when the next reminder is due, so it no
+    longer fires up to one poll interval late.
+  * The blocker now says "Starts at" for meetings that have not begun yet,
+    and always shows the start time in local time.
+
+ -- Fullscreen Notifications Maintainers <maintainer@example.com>  Fri, 27 Nov 2026 11:02:35 +0100
+
 fullscreen-notifications (0.1.5-1) unstable; urgency=low
 
   * Clean up obsolete /etc/xdg/autostart/fullscreen-notifications.desktop
