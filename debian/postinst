@@ -3,11 +3,18 @@ set -e
 
 SERVICE=fullscreen-notifications.service
 LEGACY_AUTOSTART_DESKTOP=/etc/xdg/autostart/fullscreen-notifications.desktop
+INMYFACE_AUTOSTART_DESKTOP=/etc/xdg/autostart/inmyface.desktop
 
 cleanup_legacy_autostart_entry() {
     # Older packages installed a global XDG autostart entry. We now use only
     # the systemd --user unit, so remove the obsolete file on upgrade.
     rm -f "$LEGACY_AUTOSTART_DESKTOP"
+    # inmyface (this app's old package name) is removed via Conflicts, but
+    # removal keeps its conffiles, so its autostart entry would still try to
+    # launch the now-missing binary at every login.
+    if [ ! -e /usr/bin/inmyface ]; then
+        rm -f "$INMYFACE_AUTOSTART_DESKTOP"
+    fi
 }
 
 # Restart the service for anyone already logged in, so an upgrade or
@@ -21,6 +28,13 @@ restart_for_active_users() {
         # Ensure we don't leave a legacy/manual process running next to the
         # systemd --user instance after upgrades.
         runuser -u "$user" -- pkill -f '^/usr/bin/python3 /usr/bin/fullscreen-notifications run$' >/dev/null 2>&1 || true
+        # inmyface is this app's old package name. apt removes its files
+        # (Conflicts), but a running instance would keep firing until logout.
+        runuser -u "$user" -- pkill -f '^/usr/bin/python3 /usr/bin/inmyface run$' >/dev/null 2>&1 || true
+        # Pick up the unit file this upgrade may have replaced.
+        runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime_dir" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime_dir/bus" \
+            systemctl --user daemon-reload >/dev/null 2>&1 || true
         runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime_dir" \
             DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime_dir/bus" \
             systemctl --user restart "$SERVICE" >/dev/null 2>&1 || true

@@ -1,3 +1,15 @@
+fullscreen-notifications (0.1.7-1) unstable; urgency=low
+
+  * Conflict with and replace the old inmyface package, so installing this
+    package removes it. Both ran side by side and each showed its own
+    reminder for every meeting.
+  * Stop a running inmyface instance during configure.
+  * Remove the autostart entry inmyface leaves behind after removal.
+  * Reload the user's systemd manager before restarting the service, so
+    it uses the unit file this upgrade installed.
+
+ -- Fullscreen Notifications Maintainers <maintainer@example.com>  Tue, 08 Dec 2026 12:47:31 +0100
+
 fullscreen-notifications (0.1.6-1) unstable; urgency=low
 
   * Show the reminder one minute before a meeting starts instead of at the
